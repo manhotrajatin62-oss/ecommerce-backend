@@ -5,6 +5,7 @@ const MESSAGES = {
   UNAUTHORIZED: "you are not authorized",
   FORBIDDEN: "access denied",
   INVALID_TOKEN: "invalid token",
+  SUCCESS: "success",
   USER: {
     NOT_FOUND: "user not found",
     EXISTS: "user already exists",
@@ -18,10 +19,13 @@ const MESSAGES = {
     ADDED: "product added successfully",
     DELETED: "product deleted successfully",
     CREATED: "product created successfully",
+    UPDATED: "product updated successfully",
+    FETCHED: "product fetched successfully",
   },
   CART: {
     NOT_FOUND: "cart not found",
     CREATED: "cart created successfully",
+    FETCHED: "cart data fetched successfully"
   },
 };
 

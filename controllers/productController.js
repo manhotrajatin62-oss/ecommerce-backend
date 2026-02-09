@@ -1,67 +1,59 @@
-const Product = require("../models/ProductModel");
 const sendResponse = require("../utils/sendResponse");
 const STATUS = require("../constants/statusCodes");
 const MSG = require("../constants/messages");
+const { productService } = require("../services/productService");
 
 exports.createProduct = async (req, res) => {
   try {
-    const validated = req.validatedData;
-    const product = await Product.create(validated);
-    sendResponse(res, STATUS.CREATED, MSG.PRODUCT.CREATED, product)
+    const product = await productService.createProduct(req.validatedData);
+    sendResponse(res, STATUS.CREATED, MSG.PRODUCT.CREATED, product);
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
+    sendResponse(res, STATUS.SERVER_ERROR, err.message);
   }
 };
 
 exports.getProducts = async (req, res) => {
   try {
-    const products = await Product.find(
-      req.user.role === "user" ? { visible: true } : {},
-    );
-    res.json(products);
+    const products = await productService.getProducts(req.user.role);
+    sendResponse(res, STATUS.OK, MSG.SUCCESS, products);
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
+    sendResponse(res, STATUS.SERVER_ERROR, err.message);
   }
 };
 
 exports.getProduct = async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = await productService.getProduct(
+      req.params.id,
+      req.user.role,
+    );
 
-    if (!product || (req.user.role === "user" && !product.visible)) {
-      return sendResponse(res, STATUS.NOT_FOUND, MSG.PRODUCT.NOT_FOUND)
-    }
-    res.json(product);
+    sendResponse(res, STATUS.OK, MSG.PRODUCT.FETCHED, product);
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
+    sendResponse(res, STATUS.SERVER_ERROR, err.message);
   }
 };
 
 exports.updateProduct = async (req, res) => {
   try {
-    const validated = req.validatedData;
-    const product = await Product.findByIdAndUpdate(req.params.id, validated, {
-      new: true,
-    });
+    const product = await productService.updateProduct(
+      req.validatedData,
+      req.params.id,
+    );
 
-    if (!product) {
-      return sendResponse(res, STATUS.NOT_FOUND, MSG.PRODUCT.NOT_FOUND)
-    }
-    res.json(product);
+    sendResponse(res, STATUS.OK, MSG.PRODUCT.UPDATED, product);
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
+    sendResponse(res, STATUS.SERVER_ERROR, err.message);
   }
 };
 
 exports.deleteProduct = async (req, res) => {
   try {
-    const product = await Product.findByIdAndDelete(req.params.id);
-
-    if (!product) {
-      return sendResponse(res, STATUS.NOT_FOUND, MSG.PRODUCT.NOT_FOUND)
-    }
-    sendResponse(res, STATUS.OK, MSG.PRODUCT.DELETED, {deletedProduct: product})
+    const product = await productService.deleteProduct(req.params.id);
+    sendResponse(res, STATUS.OK, MSG.PRODUCT.DELETED, {
+      deletedProduct: product,
+    });
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
+    sendResponse(res, STATUS.SERVER_ERROR, err.message);
   }
 };

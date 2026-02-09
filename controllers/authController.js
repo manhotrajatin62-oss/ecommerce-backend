@@ -1,23 +1,12 @@
-const User = require("../models/UserModel");
-const jwt = require("jsonwebtoken");
 const sendResponse = require("../utils/sendResponse");
 const STATUS = require("../constants/statusCodes");
 const MSG = require("../constants/messages");
-
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
-};
+const { generateToken } = require("../utils/generateToken");
+const { authService } = require("../services/authService");
 
 exports.register = async (req, res) => {
   try {
-    const validated = req.validatedData;
-    const userExists = await User.findOne({ email: validated.email });
-
-    if (userExists) {
-      return sendResponse(res, STATUS.BAD_REQUEST, MSG.USER.EXISTS);
-    }
-
-    const user = await User.create(validated);
+    const user = await authService.register(req.validatedData);
     sendResponse(res, STATUS.CREATED, MSG.USER.CREATED, {
       token: generateToken(user._id),
       user,
@@ -29,12 +18,7 @@ exports.register = async (req, res) => {
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.validatedData;
-    const user = await User.findOne({ email });
-
-    if (!user || !(await user.matchPassword(password))) {
-      return sendResponse(res, STATUS.UNAUTHORIZED, MSG.INVALID_CREDENTIALS);
-    }
+    const user = await authService.login(req.validatedData);
     sendResponse(res, STATUS.OK, MSG.USER.LOGGED, {
       token: generateToken(user._id),
       user,

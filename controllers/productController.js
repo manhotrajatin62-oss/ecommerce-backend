@@ -1,13 +1,15 @@
 const Product = require("../models/ProductModel");
-const { productSchema } = require("../validation/productValidation");
+const sendResponse = require("../utils/sendResponse");
+const STATUS = require("../constants/statusCodes");
+const MSG = require("../constants/messages");
 
 exports.createProduct = async (req, res) => {
   try {
-    const validated = productSchema.parse(req.validatedData);
+    const validated = req.validatedData;
     const product = await Product.create(validated);
-    res.status(201).json(product);
+    sendResponse(res, STATUS.CREATED, MSG.PRODUCT.CREATED, product)
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
   }
 };
 
@@ -18,7 +20,7 @@ exports.getProducts = async (req, res) => {
     );
     res.json(products);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
   }
 };
 
@@ -27,27 +29,27 @@ exports.getProduct = async (req, res) => {
     const product = await Product.findById(req.params.id);
 
     if (!product || (req.user.role === "user" && !product.visible)) {
-      return res.status(404).json({ message: "product not found" });
+      return sendResponse(res, STATUS.NOT_FOUND, MSG.PRODUCT.NOT_FOUND)
     }
     res.json(product);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
   }
 };
 
 exports.updateProduct = async (req, res) => {
   try {
-    const validated = productSchema.parse(req.validatedData);
+    const validated = req.validatedData;
     const product = await Product.findByIdAndUpdate(req.params.id, validated, {
       new: true,
     });
 
     if (!product) {
-      return res.status(404).json({ message: "product not found" });
+      return sendResponse(res, STATUS.NOT_FOUND, MSG.PRODUCT.NOT_FOUND)
     }
     res.json(product);
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
   }
 };
 
@@ -56,10 +58,10 @@ exports.deleteProduct = async (req, res) => {
     const product = await Product.findByIdAndDelete(req.params.id);
 
     if (!product) {
-      return res.status(404).json({ message: "product not found" });
+      return sendResponse(res, STATUS.NOT_FOUND, MSG.PRODUCT.NOT_FOUND)
     }
-    res.json({ message: "product deleted", deletedProduct: product });
+    sendResponse(res, STATUS.OK, MSG.PRODUCT.DELETED, {deletedProduct: product})
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, { message: err.message })
   }
 };

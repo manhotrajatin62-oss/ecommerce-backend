@@ -1,0 +1,28 @@
+const MESSAGES = {
+  GENERIC_ERROR: "something went wrong",
+  INVALID_CREDENTIALS: "invalid credentials",
+  VALIDATION_ERROR: "validation failed",
+  UNAUTHORIZED: "you are not authorized",
+  FORBIDDEN: "access denied",
+  INVALID_TOKEN: "invalid token",
+  USER: {
+    NOT_FOUND: "user not found",
+    EXISTS: "user already exists",
+    CREATED: "user created successfully",
+    LOGGED: "user logged in",
+    PROFILE: "failed to fetch user profile"
+  },
+  PRODUCT: {
+    EXISTS: "product already exists",
+    NOT_FOUND: "product not found",
+    ADDED: "product added successfully",
+    DELETED: "product deleted successfully",
+    CREATED: "product created successfully",
+  },
+  CART: {
+    NOT_FOUND: "cart not found",
+    CREATED: "cart created successfully",
+  },
+};
+
+module.exports = MESSAGES;

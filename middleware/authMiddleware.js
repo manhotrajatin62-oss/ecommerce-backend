@@ -1,5 +1,8 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/UserModel");
+const sendResponse = require("../utils/sendResponse");
+const STATUS = require("../constants/statusCodes");
+const MSG = require("../constants/messages");
 
 const protect = async (req, res, next) => {
   let token;
@@ -11,9 +14,7 @@ const protect = async (req, res, next) => {
   }
 
   if (!token) {
-    return res.status(401).json({
-      message: "you are not authorized",
-    });
+    return sendResponse(res, STATUS.UNAUTHORIZED, MSG.UNAUTHORIZED) 
   }
 
   try {
@@ -21,9 +22,7 @@ const protect = async (req, res, next) => {
     req.user = await User.findById(decoded.id).select("-password");
     next();
   } catch (err) {
-    res.status(401).json({
-      message: "invalid token",
-    });
+    sendResponse(res, STATUS.UNAUTHORIZED, MSG.INVALID_TOKEN) 
   }
 };
 

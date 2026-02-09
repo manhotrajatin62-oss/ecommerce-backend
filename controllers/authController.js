@@ -1,6 +1,8 @@
 const User = require("../models/UserModel");
 const jwt = require("jsonwebtoken");
-const { registerSchema, loginSchema } = require("../validation/authValidation");
+const sendResponse = require("../utils/sendResponse");
+const STATUS = require("../constants/statusCodes");
+const MSG = require("../constants/messages");
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "1d" });
@@ -8,30 +10,36 @@ const generateToken = (id) => {
 
 exports.register = async (req, res) => {
   try {
-    const validated = registerSchema.parse(req.validatedData);
+    const validated = req.validatedData;
     const userExists = await User.findOne({ email: validated.email });
 
     if (userExists) {
-      return res.status(400).json({ message: "user already exists" });
+      return sendResponse(res, STATUS.BAD_REQUEST, MSG.USER.EXISTS);
     }
 
     const user = await User.create(validated);
-    res.status(201).json({ token: generateToken(user._id), user });
+    sendResponse(res, STATUS.CREATED, MSG.USER.CREATED, {
+      token: generateToken(user._id),
+      user,
+    });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    sendResponse(res, STATUS.BAD_REQUEST, err.message);
   }
 };
 
 exports.login = async (req, res) => {
   try {
-    const { email, password } = loginSchema.parse(req.validatedData);
+    const { email, password } = req.validatedData;
     const user = await User.findOne({ email });
 
     if (!user || !(await user.matchPassword(password))) {
-      return res.status(401).json({ message: "invalid credentials" });
+      return sendResponse(res, STATUS.UNAUTHORIZED, MSG.INVALID_CREDENTIALS);
     }
-    res.json({ token: generateToken(user._id), user });
+    sendResponse(res, STATUS.OK, MSG.USER.LOGGED, {
+      token: generateToken(user._id),
+      user,
+    });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    sendResponse(res, STATUS.BAD_REQUEST, err.message);
   }
 };

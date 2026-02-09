@@ -1,3 +1,7 @@
+const sendResponse = require("../utils/sendResponse");
+const STATUS = require("../constants/statusCodes");
+const MSG = require("../constants/messages");
+
 const validate = (schema) => (req, res, next) => {
   try {
     req.validatedData = schema.parse(req.body);
@@ -5,12 +9,11 @@ const validate = (schema) => (req, res, next) => {
   } catch (err) {
     const formattedErrors = err.issues.map((e) => ({
       field: e.path.join("."),
-      message: e.message
+      message: e.message,
     }));
 
-    return res.status(400).json({
-      message: "Validation failed",
-      errors: formattedErrors
+    return sendResponse(res, STATUS.BAD_REQUEST, MSG.VALIDATION_ERROR, {
+      errors: formattedErrors,
     });
   }
 };

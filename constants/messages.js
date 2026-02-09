@@ -25,7 +25,10 @@ const MESSAGES = {
   CART: {
     NOT_FOUND: "cart not found",
     CREATED: "cart created successfully",
-    FETCHED: "cart data fetched successfully"
+    FETCHED: "cart data fetched successfully",
+    IN_CART: "product already in cart",
+    NOT_IN_CART: "item not in cart",
+    UPDATED: "quantity updated"
   },
 };
 

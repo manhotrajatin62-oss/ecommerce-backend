@@ -12,7 +12,7 @@ const addToCart = async (userId, productId) => {
   let cart = await Cart.findOne({ user: userId });
 
   if (!cart) {
-    cart = await Cart.create({
+    return await Cart.create({
       user: userId,
       items: [{ product: productId, quantity: 1 }],
     });
@@ -23,11 +23,29 @@ const addToCart = async (userId, productId) => {
   );
 
   if (itemExists) {
-    return cart;
+    throw new Error(MSG.CART.IN_CART);
   }
 
   cart.items.push({ product: productId, quantity: 1 });
 
+  await cart.save();
+  return cart;
+};
+
+const updateQuantity = async (userId, productId, quantity) => {
+  const cart = await Cart.findOne({ user: userId });
+
+  if (!cart) {
+    throw new Error(MSG.CART.NOT_FOUND);
+  }
+
+  const item = cart.items.find((item) => item.product.toString() === productId);
+
+  if (!item) {
+    throw new Error(MSG.CART.NOT_IN_CART);
+  }
+
+  item.quantity = quantity;
   await cart.save();
   return cart;
 };
@@ -53,4 +71,5 @@ exports.cartService = {
   getCart,
   addToCart,
   removeFromCart,
+  updateQuantity,
 };

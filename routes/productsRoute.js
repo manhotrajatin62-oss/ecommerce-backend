@@ -12,10 +12,12 @@ const {
 const { productSchema } = require("../validation/productValidation");
 const validate = require("../middleware/validateMiddleware");
 
-router.get("/", protect, getProducts);
-router.get("/:id", protect, getProduct);
-router.post("/", protect, authorize("admin"), validate(productSchema), createProduct);
-router.put("/:id", protect, authorize("admin"),validate(productSchema), updateProduct);
-router.delete("/:id", protect, authorize("admin"), deleteProduct);
+router.use(protect)
+
+router.get("/", getProducts);
+router.get("/:id", getProduct);
+router.post("/", authorize("admin"), validate(productSchema), createProduct);
+router.put("/:id", authorize("admin"),validate(productSchema), updateProduct);
+router.delete("/:id", authorize("admin"), deleteProduct);
 
 module.exports = router;

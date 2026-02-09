@@ -11,9 +11,21 @@ exports.addToCart = async (req, res) => {
     );
     sendResponse(res, STATUS.OK, MSG.PRODUCT.ADDED, cart);
   } catch (err) {
-    sendResponse(res, STATUS.NOT_FOUND, MSG.GENERIC_ERROR, {
-      message: err.message,
-    });
+    sendResponse(res, STATUS.NOT_FOUND, err.message);
+  }
+};
+
+exports.updateQuantity = async (req, res) => {
+  try {
+    const cart = await cartService.updateQuantity(
+      req.user._id,
+      req.params.productId,
+      req.validatedData.quantity,
+    );
+
+    sendResponse(res, STATUS.OK, MSG.CART.UPDATED, cart);
+  } catch (err) {
+    sendResponse(res, STATUS.BAD_REQUEST, err.message);
   }
 };
 
@@ -23,11 +35,9 @@ exports.getCart = async (req, res) => {
 
     if (!cart) return res.json([]);
 
-    sendResponse(res, STATUS.OK, MSG.CART.FETCHED, cart);
+    sendResponse(res, STATUS.OK, MSG.CART.FETCHED, cart || []);
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, {
-      message: err.message,
-    });
+    sendResponse(res, STATUS.NOT_FOUND, err.message);
   }
 };
 
@@ -39,8 +49,6 @@ exports.removeFromCart = async (req, res) => {
     );
     sendResponse(res, STATUS.OK, MSG.CART.FETCHED, cart);
   } catch (err) {
-    sendResponse(res, STATUS.SERVER_ERROR, MSG.GENERIC_ERROR, {
-      message: err.message,
-    });
+    sendResponse(res, STATUS.NOT_FOUND, err.message);
   }
 };

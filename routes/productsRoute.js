@@ -17,7 +17,7 @@ router.use(protect)
 router.get("/", getProducts);
 router.get("/:id", getProduct);
 router.post("/", authorize("admin"), validate(productSchema), createProduct);
-router.put("/:id", authorize("admin"),validate(productSchema), updateProduct);
+router.patch("/:id", authorize("admin"),validate(productSchema), updateProduct);
 router.delete("/:id", authorize("admin"), deleteProduct);
 
 module.exports = router;
